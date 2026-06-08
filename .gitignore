@@ -1,0 +1,19 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+.cursor
+dev_outputs/
+logs/
+.python-version
+To-do.md
+pyproject.toml
+uv.lock
+
+data/ssb_splits
