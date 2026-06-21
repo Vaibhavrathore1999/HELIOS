@@ -17,3 +17,5 @@ pyproject.toml
 uv.lock
 
 data/ssb_splits
+osr_novel_categories/
+plots/

@@ -41,7 +41,13 @@ class FeatureVectorDataset(Dataset):
 
             # Load feature vector
             feat_path = os.path.join(self.feature_root, f'{label}', f'{uq_idx}.npy')
-            feature_vector = torch.load(feat_path)
+            if not os.path.exists(feat_path):
+                raise FileNotFoundError(
+                    f'Missing feature file: {feat_path}\n'
+                    f'Extract features first, e.g.:\n'
+                    f'  bash scripts/extract_features_aid.cmd aid v1 <model_best.pt> best_11June cuda:0'
+                )
+            feature_vector = torch.load(feat_path, weights_only=False)
 
             if self.target_transform is not None:
                 label = self.target_transform(label)
@@ -55,7 +61,13 @@ class FeatureVectorDataset(Dataset):
 
             # Load feature vector
             feat_path = os.path.join(self.feature_root, f'{label}', f'{uq_idx}.npy')
-            feature_vector = torch.load(feat_path)
+            if not os.path.exists(feat_path):
+                raise FileNotFoundError(
+                    f'Missing feature file: {feat_path}\n'
+                    f'Extract features first, e.g.:\n'
+                    f'  bash scripts/extract_features_aid.cmd aid v1 <model_best.pt> best_11June cuda:0'
+                )
+            feature_vector = torch.load(feat_path, weights_only=False)
 
             if self.target_transform is not None:
                 label = self.target_transform(label)

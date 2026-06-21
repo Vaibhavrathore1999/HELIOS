@@ -1,5 +1,12 @@
 import argparse
 import os
+import sys
+from pathlib import Path
+
+# Allow running as: python methods/estimate_k/estimate_k.py (repo root must be on sys.path)
+_REPO_ROOT = Path(__file__).resolve().parent.parent.parent
+if str(_REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(_REPO_ROOT))
 
 from sklearn.metrics.cluster import normalized_mutual_info_score as nmi_score
 from torch.utils.data import DataLoader
@@ -226,6 +233,8 @@ if __name__ == "__main__":
     parser.add_argument('--search_mode', type=str, default='brent', help='Mode for black box optimisation')
     parser.add_argument('--dataset_name', type=str, default='cifar10', help='options: cifar10, cifar100, scars')
     parser.add_argument('--prop_train_labels', type=float, default=0.5)
+    parser.add_argument('--seed', type=int, default=1,
+                        help='Must match the seed used during feature extraction')
 
     # ----------------------
     # INIT
@@ -238,6 +247,7 @@ if __name__ == "__main__":
     args.save_dir = os.path.join(args.root_dir, f'{args.model_name}_{args.dataset_name}')
 
     args = get_class_splits(args)
+    print(f'Dataset split seed: {args.seed}')
 
     args.num_labeled_classes = len(args.train_classes)
     args.num_unlabeled_classes = len(args.unlabeled_classes)
@@ -249,6 +259,16 @@ if __name__ == "__main__":
         print(f'Using features from experiment: {args.warmup_model_exp_id}')
     else:
         print(f'Using pretrained {args.model_name} features...')
+
+    train_feat_root = os.path.join(args.save_dir, 'train')
+    if not os.path.isdir(train_feat_root) or not os.listdir(train_feat_root):
+        raise SystemExit(
+            f'\nNo extracted features found under:\n  {train_feat_root}\n\n'
+            f'Run feature extraction first:\n'
+            f'  bash scripts/extract_features_aid.cmd {args.dataset_name} v1 \\\n'
+            f'    /path/to/checkpoints/model_best.pt {args.warmup_model_exp_id or "my_run"} cuda:0\n'
+        )
+    print(f'Feature root: {args.save_dir}')
 
     # --------------------
     # DATASETS

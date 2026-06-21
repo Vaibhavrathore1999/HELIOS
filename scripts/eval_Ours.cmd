@@ -13,7 +13,7 @@ hmw=1.0
 c=0.1
 cr=1.5
 
-dim=32
+dim=64
 
 mkdir -p logs
 
@@ -46,7 +46,7 @@ python -m train.train_Ours \
     --eval_only \
     --eval_model_path "$eval_model_path" \
     --hyper_max_weight ${hmw} \
-    --device cuda:3 \
+    --device cuda:0 \
     --c_reg_weight 0.01 \
     --evidence_reg_weight 0.1 \
     --max_hierarchy_levels 5 \

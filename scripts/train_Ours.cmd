@@ -21,7 +21,7 @@ if [[ "$device" =~ ^[0-9]+$ ]]; then
     device="cuda:${device}"
 fi
 device_tag=${device//:/_}
-dim=32
+dim=64
 
 mkdir -p logs
 
