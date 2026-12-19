@@ -78,6 +78,37 @@ Older backbone-only checkpoints support the separate K-Means diagnostic. It fits
 bash scripts/eval.sh aid /path/to/model_best.pt --eval_method kmeans --eval_split test
 ```
 
+## Pretrained checkpoints
+
+The checkpoints currently available with this project are earlier backbone-only runs. They can be evaluated with the K-Means diagnostic above. They do not contain the prototype metadata needed for the default Busemann inference path. Label these as legacy K-Means checkpoints when sharing them.
+
+Suggested Drive filenames:
+
+| Drive filename | Local source |
+| --- | --- |
+| `HELIOS_AID_seed1_legacy_kmeans_best_2026-06-11.pt` | AID `best_11June/model_best.pt` |
+| `HELIOS_AID_seed1_legacy_kmeans_best_2026-06-08.pt` | AID `best_08June/model_best.pt` |
+| `HELIOS_NWPU_seed1_legacy_kmeans_best_2026-06-11.pt` | NWPU `best_11June/model_best.pt` |
+| `HELIOS_RSSDIVCS_seed1_legacy_kmeans_best_2026-06-11.pt` | RSSDIVCS `best_11June/model_best.pt` |
+
+Each file is about 343 MB. Do not rename them to imply that they contain Busemann prototypes or reproduce a particular paper score. Upload them to a Drive folder, set General access to **Anyone with the link — Viewer**, then put the four share links and SHA-256 hashes in the table below. Anyone-link access makes the checkpoints downloadable by anyone who receives the link. Keep the files out of Git and GitHub Releases.
+
+| Checkpoint | Download |
+| --- | --- |
+| AID, June 11 | Add Drive link |
+| AID, June 8 | Add Drive link |
+| NWPU, June 11 | Add Drive link |
+| RSSDIVCS, June 11 | Add Drive link |
+
+Download a checkpoint and evaluate it with the legacy K-Means path, for example:
+
+```bash
+bash scripts/eval.sh aid /path/to/HELIOS_AID_seed1_legacy_kmeans_best_2026-06-11.pt \
+  --eval_method kmeans --eval_split test --dino v1
+```
+
+This diagnostic requires the matching dataset and class order. The released file provides backbone weights only. A new checkpoint trained with the current code will include projection and prototype companions and can use Busemann inference.
+
 ## Citation
 
 ```bibtex
