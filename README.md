@@ -10,6 +10,8 @@ HELIOS learns to recognize labelled aerial scene categories and discover new one
 
 ![HELIOS architecture from Figure 3 of the paper](docs/framework.png)
 
+This release adapts the later training implementation to the equations and settings in the paper. The paper reports the benchmark results. The revised implementation has not been verified against those numbers.
+
 ## Setup
 
 Use Python 3.10 or newer. Install a PyTorch and torchvision pair compatible with your GPU, then run:
