@@ -23,9 +23,9 @@ import sys
 from pathlib import Path
 import os
 
-_HYPCD_ROOT = Path(__file__).resolve().parent.parent
-if __name__ == '__main__' and str(_HYPCD_ROOT) not in sys.path:
-    sys.path.insert(0, str(_HYPCD_ROOT))
+_REPO_ROOT = Path(__file__).resolve().parent.parent
+if __name__ == '__main__' and str(_REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(_REPO_ROOT))
 
 import numpy as np
 from torchvision.datasets import ImageFolder
@@ -135,19 +135,19 @@ def get_rssdivcs_datasets(train_transform, test_transform,
     )
     train_dataset_labelled = subsample_dataset(train_dataset_labelled, subsample_indices)
 
-    labelled_train_idxs, val_idxs = get_train_val_indices(train_dataset_labelled)
-    train_dataset_labelled_split = subsample_dataset(
-        deepcopy(train_dataset_labelled), labelled_train_idxs
-    )
-    val_dataset_labelled_split = subsample_dataset(deepcopy(train_dataset_labelled), val_idxs)
-    val_dataset_labelled_split.transform = test_transform
+    # A validation split is only needed when explicitly requested.
+    val_dataset_labelled = None
+    if split_train_val:
+        train_idxs, val_idxs = get_train_val_indices(train_dataset_labelled)
+        train_dataset_labelled_split = subsample_dataset(deepcopy(train_dataset_labelled), train_idxs)
+        val_dataset_labelled = subsample_dataset(deepcopy(train_dataset_labelled), val_idxs)
+        if val_dataset_labelled is not None:
+            val_dataset_labelled.transform = test_transform
+        train_dataset_labelled = train_dataset_labelled_split
 
     unlabelled_uqs = set(whole_training_set.uq_idxs) - set(train_dataset_labelled.uq_idxs)
     unlabelled_pos = positions_for_uq_idxs(whole_training_set, unlabelled_uqs)
     train_dataset_unlabelled = subsample_dataset(deepcopy(whole_training_set), unlabelled_pos)
-
-    train_dataset_labelled = train_dataset_labelled_split if split_train_val else train_dataset_labelled
-    val_dataset_labelled = val_dataset_labelled_split if split_train_val else None
 
     return {
         'train_labelled': train_dataset_labelled,

@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="HELIOS: Hyperbolic Generalized Category Discovery for Remote Sensing. WACV paper, open source code, and BibTeX.">
+  <meta name="theme-color" content="#0b1730">
+  <title>HELIOS | Hyperbolic Category Discovery for Remote Sensing</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="topbar">
+    <div class="wrap nav">
+      <a class="brand" href="#top" aria-label="HELIOS home"><span class="brand-mark">✳</span> HELIOS</a>
+      <nav aria-label="Primary navigation">
+        <a href="#abstract">Abstract</a>
+        <a href="#method">Method</a>
+        <a href="#citation">Citation</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <section class="hero" id="top">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="dot"></span> Accepted at WACV</p>
+          <h1>HELIOS<span class="colon">:</span> Hyperbolic Generalized Category Discovery for Remote Sensing</h1>
+          <p class="dek">Discovering known and novel aerial scene categories with geometry that adapts to the hierarchy of the landscape.</p>
+          <p class="authors">Sadia Hussain<sup>1*</sup> · Vaibhav Rathore<sup>1*</sup> · Divyam Gupta<sup>2</sup> · Saurabh Prasad<sup>3</sup> · Aleksandra Pizurica<sup>4</sup> · Biplab Banerjee<sup>1</sup><br>
+            <small>¹ IIT Bombay &nbsp; ² Northeastern University &nbsp; ³ University of Houston &nbsp; ⁴ Ghent University<br>* Equal contribution</small></p>
+          <div class="actions">
+            <a class="button primary" href="https://arxiv.org/pdf/2612.00689" target="_blank" rel="noopener noreferrer">Read the paper <span aria-hidden="true">↗</span></a>
+            <a class="button secondary" href="https://github.com/Vaibhavrathore1999/HELIOS" target="_blank" rel="noopener noreferrer">View the code <span aria-hidden="true">↗</span></a>
+            <a class="text-link" href="#citation">Get BibTeX ↓</a>
+          </div>
+        </div>
+        <div class="art" role="img" aria-label="A branching hierarchy projected toward the boundary of a hyperbolic disk">
+          <div class="art-glow"></div>
+          <svg viewBox="0 0 520 520" aria-hidden="true">
+            <defs>
+              <radialGradient id="ball"><stop offset="0" stop-color="#173d65"/><stop offset="1" stop-color="#10243f"/></radialGradient>
+              <linearGradient id="branch"><stop stop-color="#70e7cc"/><stop offset="1" stop-color="#efc879"/></linearGradient>
+            </defs>
+            <circle cx="260" cy="260" r="204" fill="url(#ball)" stroke="#5e899b" stroke-width="2"/>
+            <circle cx="260" cy="260" r="155" fill="none" stroke="#a6c7ce" stroke-opacity=".15"/>
+            <circle cx="260" cy="260" r="102" fill="none" stroke="#a6c7ce" stroke-opacity=".15"/>
+            <circle cx="260" cy="260" r="51" fill="none" stroke="#a6c7ce" stroke-opacity=".15"/>
+            <g fill="none" stroke="url(#branch)" stroke-width="2.4" stroke-linecap="round">
+              <path d="M260 260 Q212 240 198 191 Q181 151 133 111 M198 191 Q172 188 116 179 M198 191 Q222 169 225 107"/>
+              <path d="M260 260 Q296 235 320 193 Q346 158 399 129 M320 193 Q353 197 415 206 M320 193 Q316 151 296 84"/>
+              <path d="M260 260 Q224 291 204 330 Q181 360 127 398 M204 330 Q193 380 211 442 M204 330 Q170 315 100 301"/>
+              <path d="M260 260 Q299 285 318 329 Q344 370 391 406 M318 329 Q326 387 302 448 M318 329 Q360 315 421 301"/>
+            </g>
+            <g fill="#f6d58c"><circle cx="133" cy="111" r="6"/><circle cx="116" cy="179" r="6"/><circle cx="225" cy="107" r="6"/><circle cx="399" cy="129" r="6"/><circle cx="415" cy="206" r="6"/><circle cx="296" cy="84" r="6"/><circle cx="127" cy="398" r="6"/><circle cx="211" cy="442" r="6"/><circle cx="100" cy="301" r="6"/><circle cx="391" cy="406" r="6"/><circle cx="302" cy="448" r="6"/><circle cx="421" cy="301" r="6"/></g>
+            <circle cx="260" cy="260" r="10" fill="#80e6d2"/>
+          </svg>
+          <span class="art-label">Adaptive geometry · distinct boundary directions</span>
+        </div>
+      </div>
+    </section>
+    <section class="section" id="abstract">
+      <div class="wrap narrow">
+        <p class="section-kicker">The challenge</p>
+        <h2>Category discovery in complex aerial scenes</h2>
+        <p>Remote sensing imagery contains fine-grained scene categories arranged in deep, branching geographic hierarchies. Generalized category discovery must recognize familiar scenes while clustering categories that were never labelled during training. Crowding in conventional embedding spaces can make those novel categories difficult to separate.</p>
+        <p>HELIOS embeds images in a Poincaré ball and learns how much geometric capacity each hierarchy level needs. It uses uncertainty to temper pseudo-labels and anchors categories toward distinct ideal boundary directions. We evaluate the approach on AID, NWPU-RESISC45, and RSSDIVCS.</p>
+      </div>
+    </section>
+    <section class="section method" id="method">
+      <div class="wrap">
+        <p class="section-kicker">The approach</p>
+        <h2>Three ideas working together</h2>
+        <div class="cards">
+          <article class="card"><span class="card-number">01</span><h3>Depth-adaptive curvature</h3><p>Learn a curvature for each hierarchy level, with volume matching to fit the branching structure of remote sensing scenes.</p></article>
+          <article class="card"><span class="card-number">02</span><h3>Evidential pseudo-labels</h3><p>Use Dirichlet uncertainty to reduce the influence of ambiguous cluster assignments during training.</p></article>
+          <article class="card"><span class="card-number">03</span><h3>Busemann anchoring</h3><p>Pull categories toward separate ideal boundary directions to support angular separation and leave room for novel classes.</p></article>
+        </div>
+      </div>
+    </section>
+    <section class="section" id="architecture">
+      <div class="wrap">
+        <p class="section-kicker">Architecture</p>
+        <h2>From aerial scenes to category assignments</h2>
+        <figure style="margin:0">
+          <a href="framework.png"><img style="width:100%;height:auto" loading="lazy" src="framework.png" alt="A ViT feeds the evidential and hyperbolic projection heads. Hierarchical prototypes supply pseudo-labels for the contrastive loss."></a>
+          <figcaption>Figure 3 from the paper. Select the diagram for the full resolution image.</figcaption>
+        </figure>
+      </div>
+    </section>
+    <section class="section method" id="results">
+      <div class="wrap">
+        <p class="section-kicker">Results</p>
+        <h2>Discovery across three aerial datasets</h2>
+        <p>Table 1 of the paper reports clustering accuracy for all categories, known categories (Old), and novel categories (New).</p>
+        <div style="overflow-x:auto">
+          <table style="width:100%;text-align:right;line-height:2.3;font-variant-numeric:tabular-nums">
+            <thead><tr><th scope="col" style="text-align:left">Dataset</th><th scope="col">All</th><th scope="col">Old</th><th scope="col">New</th></tr></thead>
+            <tbody>
+              <tr><th scope="row" style="text-align:left">AID</th><td>94.36%</td><td>98.02%</td><td>92.68%</td></tr>
+              <tr><th scope="row" style="text-align:left">RSSDIVCS</th><td>94.28%</td><td>98.64%</td><td>92.10%</td></tr>
+              <tr><th scope="row" style="text-align:left">NWPU-RESISC45</th><td>93.78%</td><td>97.44%</td><td>92.03%</td></tr>
+            </tbody>
+            <tfoot style="font-weight:bold"><tr><th scope="row" style="text-align:left">Average</th><td>94.14%</td><td>98.03%</td><td>92.27%</td></tr></tfoot>
+          </table>
+        </div>
+        <figure style="margin:2rem 0 0">
+          <a href="embeddings.png"><img style="width:100%;height:auto" loading="lazy" src="embeddings.png" alt="Side-by-side t-SNE plots comparing category clusters in HELIOS and the baselines"></a>
+          <figcaption>Figure 4 from the paper. Each color represents a scene category.</figcaption>
+        </figure>
+      </div>
+    </section>
+    <section class="section resources">
+      <div class="wrap resources-inner">
+        <div><p class="section-kicker">Explore the work</p><h2>Paper and implementation</h2><p>Read the method, reproduce the experiments, or cite the work.</p></div>
+        <div class="resource-links"><a href="https://arxiv.org/abs/2612.00689" target="_blank" rel="noopener noreferrer">Paper on arXiv <span>↗</span></a><a href="https://github.com/Vaibhavrathore1999/HELIOS" target="_blank" rel="noopener noreferrer">Code on GitHub <span>↗</span></a><a href="https://github.com/Visual-AI/HypCD" target="_blank" rel="noopener noreferrer">HypCD foundation <span>↗</span></a></div>
+      </div>
+    </section>
+    <section class="section citation" id="citation">
+      <div class="wrap narrow">
+        <p class="section-kicker">Reference</p>
+        <div class="citation-title"><h2>BibTeX</h2><button class="copy" type="button" id="copy-bibtex" aria-label="Copy BibTeX citation">Copy citation</button></div>
+        <pre id="bibtex"><code>@misc{hussain2026helios,
+  title={HELIOS: Hyperbolic Generalized Category Discovery for Remote Sensing},
+  author={Sadia Hussain and Vaibhav Rathore and Divyam Gupta and Saurabh Prasad and Aleksandra Pizurica and Biplab Banerjee},
+  year={2026},
+  eprint={2612.00689},
+  archivePrefix={arXiv}
+}</code></pre>
+      </div>
+    </section>
+  </main>
+  <footer><div class="wrap footer-inner"><span>HELIOS · WACV</span><span>Built on <a href="https://github.com/Visual-AI/HypCD">HypCD</a> by Yuanpei Liu, Zhenqi He, and Kai Han.</span></div></footer>
+  <script>
+    const copyButton = document.getElementById('copy-bibtex');
+    copyButton.addEventListener('click', async () => {
+      const citation = document.querySelector('#bibtex code').textContent;
+      try {
+        await navigator.clipboard.writeText(citation);
+        copyButton.textContent = 'Copied!';
+        setTimeout(() => { copyButton.textContent = 'Copy citation'; }, 2000);
+      } catch {
+        copyButton.textContent = 'Select the citation to copy';
+      }
+    });
+  </script>
+</body>
+</html>

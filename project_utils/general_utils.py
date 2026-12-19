@@ -1,3 +1,4 @@
+import argparse
 import os
 import torch
 import random
@@ -274,7 +275,7 @@ class ClassificationPredSaver(object):
 def get_acc_auroc_curves(logdir):
 
     """
-    :param logdir: Path to logs: E.g '/work/sagar/open_set_recognition/methods/ARPL/log/(12.03.2021_|_32.570)/'
+    :param logdir: Path to logs: E.g. 'outputs/HELIOS_aid/log/<run>/'
     :return:
     """
 

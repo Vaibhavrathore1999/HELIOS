@@ -1,30 +1,18 @@
-# -----------------
-# DATASET ROOTS
-# -----------------
-DATA_PATH = '/home/sadia/datasets'
-cub_root = f'{DATA_PATH}/cub'
-car_root = f'{DATA_PATH}/cars'
-aircraft_root = f'{DATA_PATH}/fgvc-aircraft-2013b'
-cifar_10_root = f'{DATA_PATH}/CIFAR-10' 
-cifar_100_root = f'{DATA_PATH}/cifar100'
-imagenet_root = f'{DATA_PATH}/imagenet'
-herbarium_dataroot = f'{DATA_PATH}/herbarium_19'
-pets_root = f'{DATA_PATH}/oxford_pets'
-aid_root = f'{DATA_PATH}/AID'
-nwpu_root = f'{DATA_PATH}/NWPU-RESISC45'
-rssdivcs_root = f'{DATA_PATH}/RSSDIVCS'
+"""Local paths for HELIOS. Set these environment variables before a run."""
 
-# OSR Split dir
-osr_split_dir = 'data/ssb_splits'
+import os
+from pathlib import Path
 
-# -----------------
-# OTHER PATHS
-# -----------------
-dino_pretrain_path = '/home/sadia/HypCD/PRETRAINED_PATH/dino_vitbase16_pretrain.pth'
-dinov2_pretrain_path = '/home/sadia/HypCD/PRETRAINED_PATH/dinov2_vitb14_reg4_pretrain.pth'
-feature_extract_dir = 'osr_novel_categories/extracted_features_public_impl'
 
-# -----------------
-# OTHER PATHS
-# -----------------
-exp_root = '/home/sadia/Ours/dev_outputs'  # All logs and checkpoints will be saved here
+def _path(name, default):
+    return str(Path(os.environ.get(name, default)).expanduser())
+
+
+DATA_PATH = _path("HELIOS_DATA_ROOT", "data/datasets")
+aid_root = _path("HELIOS_AID_ROOT", str(Path(DATA_PATH) / "AID"))
+nwpu_root = _path("HELIOS_NWPU_ROOT", str(Path(DATA_PATH) / "NWPU-RESISC45"))
+rssdivcs_root = _path("HELIOS_RSSDIVCS_ROOT", str(Path(DATA_PATH) / "RSSDIVCS"))
+
+dino_pretrain_path = _path("HELIOS_DINO_WEIGHTS", "weights/dino_vitbase16_pretrain.pth")
+dinov2_pretrain_path = _path("HELIOS_DINOV2_WEIGHTS", "weights/dinov2_vitb14_reg4_pretrain.pth")
+exp_root = _path("HELIOS_OUTPUT_ROOT", "outputs")

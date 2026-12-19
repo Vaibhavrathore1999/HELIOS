@@ -96,31 +96,18 @@ class K_Means:
 
             C = X[random_state.randint(0, len(X))]
         C = C.view(-1, X.shape[1])
-        nsamples =1
         while C.shape[0] < k:
             dist = pairwise_distance(X, C, self.pairwise_batch_size)
-            dist = dist.view(-1, C.shape[0])
-            d2, _ = torch.min(dist, dim=1)
-            prob = d2/d2.sum()
-            cum_prob = torch.cumsum(prob, dim=0)
-            r = random_state.rand()
-
-            if len((cum_prob >= r).nonzero()) == 0:
-                nsamples = 0
+            d2 = dist.min(dim=1).values
+            total = d2.sum()
+            if not torch.isfinite(total):
+                raise ValueError("Non-finite distances during prototype initialization")
+            if total > 0:
+                cumulative = torch.cumsum(d2 / total, dim=0)
+                ind = min(int(torch.searchsorted(cumulative, random_state.rand())), len(X) - 1)
             else:
-                ind = (cum_prob >= r).nonzero()[0][0]
-
-            if ind >=X.shape[0]:
-                C = torch.cat((C, X[-1].view(1, -1)), dim=0)  #
-            else:
-                C = torch.cat((C, X[ind].view(1, -1)), dim=0)#
-            if self.cluster_size is not None and nsamples==0:
-                if dist[ind].shape[0]>self.cluster_size:
-                    ignored = torch.argsort(dist[ind], dim=-1)[:self.cluster_size]
-                    index = np.array(range(X.size(0)))  # get dim 0 index
-                    del_index = ignored.numpy().astype(int)  # the raw you want to delete
-                    new_index = np.delete(index, del_index[del_index<=index[-1]], axis=0)
-                    X = X[new_index, :]
+                ind = random_state.randint(len(X))
+            C = torch.cat((C, X[ind].view(1, -1)), dim=0)
 
         return C
 
@@ -255,7 +242,8 @@ class K_Means:
             for idx in range(len(l_classes),self.k):
                 selected = torch.nonzero(labels == idx).squeeze()
                 selected = torch.index_select(cat_feats, 0, selected)
-                centers[idx]=selected.mean(dim=0)
+                if selected.numel():
+                    centers[idx] = selected.mean(dim=0)
 
             if best_inertia is None or inertia < best_inertia:
                 best_labels = labels.clone()
@@ -288,7 +276,8 @@ class K_Means:
             for idx in range(self.k):
                 selected = torch.nonzero(labels == idx).squeeze()
                 selected = torch.index_select(cat_feats, 0, selected)
-                centers[idx] = selected.mean(dim=0)
+                if selected.numel():
+                    centers[idx] = selected.mean(dim=0)
 
             if best_inertia is None or inertia < best_inertia:
                 best_labels = labels.clone()
@@ -359,60 +348,3 @@ class K_Means:
             self.inertia_ = inertia[best]
             self.cluster_centers_ = centers[best]
             self.n_iter_ = n_iters[best]
-
-
-def main():
-
-    import matplotlib.pyplot as plt
-    from matplotlib import style
-    import pandas as pd
-    style.use('ggplot')
-    from sklearn.datasets import make_blobs
-    from sklearn.metrics.cluster import normalized_mutual_info_score as nmi_score
-    X, y = make_blobs(n_samples=500,
-                      n_features=2,
-                      centers=4,
-                      cluster_std=1,
-                      center_box=(-10.0, 10.0),
-                      shuffle=True,
-                      random_state=1)  # For reproducibility
-
-    cuda = torch.cuda.is_available()
-    device = torch.device("cuda" if cuda else "cpu")
-
-    y = np.array(y)
-    l_targets = y[y>1]
-    l_feats = X[y>1]
-    u_feats = X[y<2]
-    cat_feats = np.concatenate((l_feats, u_feats))
-    y = np.concatenate((y[y>1], y[y<2]))
-    cat_feats = torch.from_numpy(cat_feats).to(device)
-    u_feats = torch.from_numpy(u_feats).to(device)
-    l_feats = torch.from_numpy(l_feats).to(device)
-    l_targets = torch.from_numpy(l_targets).to(device)
-
-    km = K_Means(k=4, init='k-means++', random_state=1, n_jobs=None, pairwise_batch_size=10)
-
-    #  km.fit(X)
-
-    km.fit_mix(u_feats, l_feats, l_targets)
-    #  X = X.cpu()
-    X = cat_feats.cpu()
-    centers = km.cluster_centers_.cpu()
-    pred = km.labels_.cpu()
-    print('nmi', nmi_score(pred, y))
-
-    # Plotting starts here
-    colors = 10*["g", "c", "b", "k", "r", "m"]
-
-    for i in range(len(X)):
-        x = X[i]
-        plt.scatter(x[0], x[1], color = colors[pred[i]],s = 10)
-
-    for i in range(4):
-        plt.scatter(centers[i][0], centers[i][1], s = 130, marker = "*", color='r')
-    plt.show()
-
-
-if __name__ == "__main__":
-    main()
