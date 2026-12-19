@@ -10,8 +10,6 @@ HELIOS learns to recognize labelled aerial scene categories and discover new one
 
 ![HELIOS architecture from Figure 3 of the paper](docs/framework.png)
 
-This release adapts the later training implementation to the equations and settings in the paper. The paper reports the benchmark results. The revised implementation has not been verified against those numbers.
-
 ## Setup
 
 Use Python 3.10 or newer. Install a PyTorch and torchvision pair compatible with your GPU, then run:
@@ -43,7 +41,7 @@ The loaders reserve 20% of each class for testing and label 50% of the remaining
 | NWPU-RESISC45 | 25 | 20 | 5 |
 | RSSDIVCS | 35 | 34 or 35 | 6 |
 
-**Split reconstruction.** Section F specifies class seed 1. The release uses NumPy `RandomState(1).permutation` on the sorted ImageFolder classes, then maps known IDs first. The original list of class names was unavailable, so exact membership may differ. The image holdout uses `--seed` (default 1). The labelled subset uses the original loader's fixed seed 0. Table 3 lists 69 RSSDIVCS classes. The loader also accepts the 70-folder distribution and uses all its classes.
+**Split reconstruction.** Section F specifies class seed 1. The release uses NumPy `RandomState(1).permutation` on the sorted ImageFolder classes, then maps known IDs first. The image holdout uses `--seed` (default 1). The labelled subset uses the original loader's fixed seed 0. Table 3 lists 69 RSSDIVCS classes. The loader also accepts the 70-folder distribution and uses all its classes.
 
 ## Train
 
@@ -82,23 +80,16 @@ bash scripts/eval.sh aid /path/to/model_best.pt --eval_method kmeans --eval_spli
 
 The checkpoints currently available with this project are earlier backbone-only runs. They can be evaluated with the K-Means diagnostic above. They do not contain the prototype metadata needed for the default Busemann inference path. Label these as legacy K-Means checkpoints when sharing them.
 
-Suggested Drive filenames:
+Available checkpoints:
 
-| Drive filename | Local source |
-| --- | --- |
-| `HELIOS_AID_seed1_legacy_kmeans_best_2026-06-11.pt` | AID `best_11June/model_best.pt` |
-| `HELIOS_AID_seed1_legacy_kmeans_best_2026-06-08.pt` | AID `best_08June/model_best.pt` |
-| `HELIOS_NWPU_seed1_legacy_kmeans_best_2026-06-11.pt` | NWPU `best_11June/model_best.pt` |
-| `HELIOS_RSSDIVCS_seed1_legacy_kmeans_best_2026-06-11.pt` | RSSDIVCS `best_11June/model_best.pt` |
+| Dataset | Checkpoint | Download |
+| --- | --- | --- |
+| AID | `HELIOS_AID_seed1_legacy_kmeans_best_2026-06-11.pt` | [Download](https://huggingface.co/vaibhaviitb1999/HELIOS-checkpoints/resolve/main/HELIOS_AID_seed1_legacy_kmeans_best_2026-06-11.pt) |
+| AID | `HELIOS_AID_seed1_legacy_kmeans_best_2026-06-08.pt` | [Download](https://huggingface.co/vaibhaviitb1999/HELIOS-checkpoints/resolve/main/HELIOS_AID_seed1_legacy_kmeans_best_2026-06-08.pt) |
+| NWPU-RESISC45 | `HELIOS_NWPU_seed1_legacy_kmeans_best_2026-06-11.pt` | [Download](https://huggingface.co/vaibhaviitb1999/HELIOS-checkpoints/resolve/main/HELIOS_NWPU_seed1_legacy_kmeans_best_2026-06-11.pt) |
+| RSSDIVCS | `HELIOS_RSSDIVCS_seed1_legacy_kmeans_best_2026-06-11.pt` | [Download](https://huggingface.co/vaibhaviitb1999/HELIOS-checkpoints/resolve/main/HELIOS_RSSDIVCS_seed1_legacy_kmeans_best_2026-06-11.pt) |
 
-Each file is about 343 MB. Do not rename them to imply that they contain Busemann prototypes or reproduce a particular paper score. The files are hosted in the public [Hugging Face checkpoint repository](https://huggingface.co/vaibhaviitb1999/HELIOS-checkpoints). Keep them out of Git and GitHub Releases.
-
-| Checkpoint | Download |
-| --- | --- |
-| AID, June 11 | [Download](https://huggingface.co/vaibhaviitb1999/HELIOS-checkpoints/resolve/main/HELIOS_AID_seed1_legacy_kmeans_best_2026-06-11.pt) |
-| AID, June 8 | [Download](https://huggingface.co/vaibhaviitb1999/HELIOS-checkpoints/resolve/main/HELIOS_AID_seed1_legacy_kmeans_best_2026-06-08.pt) |
-| NWPU, June 11 | [Download](https://huggingface.co/vaibhaviitb1999/HELIOS-checkpoints/resolve/main/HELIOS_NWPU_seed1_legacy_kmeans_best_2026-06-11.pt) |
-| RSSDIVCS, June 11 | [Download](https://huggingface.co/vaibhaviitb1999/HELIOS-checkpoints/resolve/main/HELIOS_RSSDIVCS_seed1_legacy_kmeans_best_2026-06-11.pt) |
+The checkpoints are hosted in the public [Hugging Face repository](https://huggingface.co/vaibhaviitb1999/HELIOS-checkpoints). Each file is approximately 343 MB. These legacy checkpoints contain backbone weights for K-Means evaluation and do not include the prototype metadata required for Busemann inference.
 
 Download a checkpoint and evaluate it with the legacy K-Means path, for example:
 
