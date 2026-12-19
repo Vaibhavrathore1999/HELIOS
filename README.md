@@ -1,122 +1,95 @@
 # HELIOS: Hyperbolic Generalized Category Discovery for Remote Sensing
 
-**Accepted at WACV** · [Paper PDF](https://arxiv.org/pdf/2612.00689) · [arXiv](https://arxiv.org/abs/2612.00689) · [Project page](https://vaibhavrathore1999.github.io/HELIOS/) · [Citation](#citation)
+**WACV** · [Paper](https://arxiv.org/abs/2612.00689) · [Project page](https://vaibhavrathore1999.github.io/HELIOS/) · [Code](https://github.com/Vaibhavrathore1999/HELIOS)
 
-Sadia Hussain* · Vaibhav Rathore* · Divyam Gupta · Saurabh Prasad · Aleksandra Pizurica · Biplab Banerjee
+Sadia Hussain*, Vaibhav Rathore*, Divyam Gupta, Saurabh Prasad, Aleksandra Pizurica, and Biplab Banerjee
 
-\* Equal contribution
+*Equal contribution
 
-HELIOS learns to recognize labelled aerial scene categories and discover new ones from unlabelled examples. It uses a DINO vision transformer, a Poincaré ball with a learned curvature at each level of the scene hierarchy, and an evidential head that reduces the influence of uncertain pairs.
+HELIOS discovers known and novel scene categories in remote sensing images using hyperbolic representations, evidential pseudo-labels, and adaptive curvature.
 
-![HELIOS architecture from Figure 3 of the paper](docs/framework.png)
-
-This release adapts the later training implementation to the equations and settings in the paper. The paper reports the benchmark results. The revised implementation has not been verified against those numbers.
+![HELIOS framework](docs/framework.png)
 
 ## Setup
 
-Use Python 3.10 or newer. Install a PyTorch and torchvision pair compatible with your GPU, then run:
+Install PyTorch and torchvision for your CUDA version, then install the remaining dependencies:
 
 ```bash
 pip install -r requirements.txt
 ```
 
-Download the ViT-Base DINO checkpoint from the [official DINO project](https://github.com/facebookresearch/dino). For DINOv2 runs, obtain the compatible ViT-Base checkpoint from [DINOv2](https://github.com/facebookresearch/dinov2). Set the corresponding environment variable to the checkpoint file. Training needs pretrained weights; evaluation with a trained HELIOS checkpoint does not.
+Download DINO ViT-B/16 weights from [DINO](https://github.com/facebookresearch/dino). Set the dataset and weight paths:
 
 ```bash
-export HELIOS_DINO_WEIGHTS=/path/to/dino_vitbase16_pretrain.pth
 export HELIOS_DATA_ROOT=/path/to/datasets
+export HELIOS_DINO_WEIGHTS=/path/to/dino_vitbase16_pretrain.pth
 ```
 
-Place datasets in ImageFolder layout, with one directory per class. Set `HELIOS_DATA_ROOT` for all three or override individual locations:
+For DINOv2, set `HELIOS_DINOV2_WEIGHTS` to the ViT-B/14 checkpoint and pass `--dino v2`.
 
-| Dataset | Default location under `HELIOS_DATA_ROOT` | Override |
-| --- | --- | --- |
-| AID | `AID/<class>/*.jpg` | `HELIOS_AID_ROOT` |
-| NWPU-RESISC45 | `NWPU-RESISC45/<class>/*.jpg` | `HELIOS_NWPU_ROOT` |
-| RSSDIVCS | `RSSDIVCS/images/<class>/*.jpg` | `HELIOS_RSSDIVCS_ROOT` |
+## Datasets
 
-The loaders reserve 20% of each class for testing and label 50% of the remaining known-class images. The rest form the unlabelled discovery pool. You supply the datasets and weights.
+Use ImageFolder layout. Class folders are sorted alphabetically. RSSDIVCS expects an additional `images/` directory.
 
-| Dataset | Known | Novel | Hierarchy levels |
-| --- | ---: | ---: | ---: |
-| AID | 15 | 15 | 4 |
-| NWPU-RESISC45 | 25 | 20 | 5 |
-| RSSDIVCS | 35 | 34 or 35 | 6 |
+| Dataset | Location | Known / novel classes |
+| --- | --- | ---: |
+| AID | `AID/<class>/` | 15 / 15 |
+| NWPU-RESISC45 | `NWPU-RESISC45/<class>/` | 25 / 20 |
+| RSSDIVCS | `RSSDIVCS/images/<class>/` | 35 / 34 or 35 |
 
-**Split reconstruction.** Section F specifies class seed 1. The release uses NumPy `RandomState(1).permutation` on the sorted ImageFolder classes, then maps known IDs first. The image holdout uses `--seed` (default 1). The labelled subset uses the original loader's fixed seed 0. Table 3 lists 69 RSSDIVCS classes. The loader also accepts the 70-folder distribution and uses all its classes.
+Set `HELIOS_AID_ROOT`, `HELIOS_NWPU_ROOT`, or `HELIOS_RSSDIVCS_ROOT` to override an individual dataset path. The loader uses a seeded 20% test split and labels 50% of known training images. The class split is reconstructed from the paper's seed because the original class list was not available.
 
-## Train
+## Train and evaluate
 
-From the repository root:
+Train with the provided scripts:
 
 ```bash
-bash scripts/train.sh aid --device cuda:0 --gpu_clustering False
-bash scripts/train.sh nwpu --device cuda:0 --gpu_clustering False
-bash scripts/train.sh rssdivcs --device cuda:0 --gpu_clustering False
+bash scripts/train.sh aid --device cuda:0
+bash scripts/train.sh nwpu --device cuda:0
+bash scripts/train.sh rssdivcs --device cuda:0
 ```
 
-Training uses ViT-B/16 with the last two blocks unfrozen, a 64-dimensional projection, 200 epochs of SGD, and batches of 128 split equally between the two pools. The hyperbolic loss weight rises to 1.0 over training. Curvatures start at 0.05 and feature clipping is disabled. Extra arguments go to `python -m train.train_helios`. For DINOv2 use `--dino v2` and the ViT-B/14 weights with four register tokens.
-
-Runs go to `outputs/HELIOS_<dataset>/log/<run>/` or the directory configured with `HELIOS_OUTPUT_ROOT`. The `checkpoints/` folder contains the final backbone (`model.pt`) and the snapshot with the highest known-class K-Means accuracy on the test split (`model_best.pt`). This selection criterion comes from the research code and uses test labels. Use the final snapshot for evaluation independent of that selection. Each snapshot includes separate projection, prototype, evidence and curvature files.
-
-## Evaluate a checkpoint
+Evaluate a newly trained model with Busemann prototype assignment:
 
 ```bash
-bash scripts/eval.sh aid /path/to/model.pt --device cuda:0 --predictions clusters.csv
-bash scripts/eval.sh aid /path/to/model.pt --eval_split test
+bash scripts/eval.sh aid /path/to/model.pt --predictions clusters.csv
 ```
 
-The default split is the unlabelled training pool. The first command assigns each image to its closest ideal prototype by Busemann distance (Eq. 10). It writes relative paths and cluster IDs to CSV. The second command evaluates the disjoint test split. Match the training dataset, class folders, `--seed`, `--prop_train_labels` and `--dino`.
-
-Keep `model.pt`, `model_proj_head.pt` and `model_prototypes.pt` together. For the best snapshot use the corresponding three `_best.pt` files. Cluster IDs are local to the snapshot.
-
-For scoring, Hungarian matching on labelled training examples fixes the known-class mapping (Section 4.7). Novel classes have no labelled examples. To compute accuracy, the evaluator matches the remaining cluster IDs to novel labels on the scored split. This scoring convention leaves the exported cluster IDs unchanged.
-
-Older backbone-only checkpoints support the separate K-Means diagnostic. It fits clusters on the selected split and requires the original class and image partitions for comparable scores.
-
-```bash
-bash scripts/eval.sh aid /path/to/model_best.pt --eval_method kmeans --eval_split test
-```
+Use `--eval_split test` to evaluate the held-out test set. Keep `model.pt`, `model_proj_head.pt`, and `model_prototypes.pt` together. Checkpoints and logs are saved under `outputs/` by default. Set `HELIOS_OUTPUT_ROOT` to change the output directory.
 
 ## Pretrained checkpoints
 
-The checkpoints currently available with this project are earlier backbone-only runs. They can be evaluated with the K-Means diagnostic above. They do not contain the prototype metadata needed for the default Busemann inference path. Label these as legacy K-Means checkpoints when sharing them.
+The available checkpoints are legacy backbone-only runs for K-Means evaluation. They do not include the prototype metadata required for Busemann inference. Each file is about 343 MB.
 
-Available checkpoints:
+| Dataset | Checkpoint |
+| --- | --- |
+| AID | [June 11](https://huggingface.co/vaibhaviitb1999/HELIOS-checkpoints/resolve/main/HELIOS_AID_seed1_legacy_kmeans_best_2026-06-11.pt) · [June 8](https://huggingface.co/vaibhaviitb1999/HELIOS-checkpoints/resolve/main/HELIOS_AID_seed1_legacy_kmeans_best_2026-06-08.pt) |
+| NWPU-RESISC45 | [Download](https://huggingface.co/vaibhaviitb1999/HELIOS-checkpoints/resolve/main/HELIOS_NWPU_seed1_legacy_kmeans_best_2026-06-11.pt) |
+| RSSDIVCS | [Download](https://huggingface.co/vaibhaviitb1999/HELIOS-checkpoints/resolve/main/HELIOS_RSSDIVCS_seed1_legacy_kmeans_best_2026-06-11.pt) |
 
-| Dataset | Checkpoint | Download |
-| --- | --- | --- |
-| AID | `HELIOS_AID_seed1_legacy_kmeans_best_2026-06-11.pt` | [Download](https://huggingface.co/vaibhaviitb1999/HELIOS-checkpoints/resolve/main/HELIOS_AID_seed1_legacy_kmeans_best_2026-06-11.pt) |
-| AID | `HELIOS_AID_seed1_legacy_kmeans_best_2026-06-08.pt` | [Download](https://huggingface.co/vaibhaviitb1999/HELIOS-checkpoints/resolve/main/HELIOS_AID_seed1_legacy_kmeans_best_2026-06-08.pt) |
-| NWPU-RESISC45 | `HELIOS_NWPU_seed1_legacy_kmeans_best_2026-06-11.pt` | [Download](https://huggingface.co/vaibhaviitb1999/HELIOS-checkpoints/resolve/main/HELIOS_NWPU_seed1_legacy_kmeans_best_2026-06-11.pt) |
-| RSSDIVCS | `HELIOS_RSSDIVCS_seed1_legacy_kmeans_best_2026-06-11.pt` | [Download](https://huggingface.co/vaibhaviitb1999/HELIOS-checkpoints/resolve/main/HELIOS_RSSDIVCS_seed1_legacy_kmeans_best_2026-06-11.pt) |
-
-The checkpoints are hosted in the public [Hugging Face repository](https://huggingface.co/vaibhaviitb1999/HELIOS-checkpoints). Each file is approximately 343 MB. These legacy checkpoints contain backbone weights for K-Means evaluation and do not include the prototype metadata required for Busemann inference.
-
-Download a checkpoint and evaluate it with the legacy K-Means path, for example:
+Evaluate a legacy checkpoint using K-Means:
 
 ```bash
-bash scripts/eval.sh aid /path/to/HELIOS_AID_seed1_legacy_kmeans_best_2026-06-11.pt \
-  --eval_method kmeans --eval_split test --dino v1
+bash scripts/eval.sh aid /path/to/checkpoint.pt --eval_method kmeans --eval_split test
 ```
 
-This diagnostic requires the matching dataset and class order. The released file provides backbone weights only. A new checkpoint trained with the current code will include projection and prototype companions and can use Busemann inference.
+Use the matching dataset and class order when comparing results. The published paper results are reported in the paper. Results from the revised release code have not been independently reproduced.
 
 ## Citation
 
 ```bibtex
 @misc{hussain2026helios,
   title={HELIOS: Hyperbolic Generalized Category Discovery for Remote Sensing},
-  author={Sadia Hussain and Vaibhav Rathore and Divyam Gupta and Saurabh Prasad and Aleksandra Pizurica and Biplab Banerjee},
+  author={Hussain, Sadia and Rathore, Vaibhav and Gupta, Divyam and Prasad, Saurabh and Pizurica, Aleksandra and Banerjee, Biplab},
   year={2026},
   eprint={2612.00689},
   archivePrefix={arXiv}
 }
 ```
 
-## Acknowledgement
+## Acknowledgements
 
-HELIOS builds on the [HypCD codebase](https://github.com/Visual-AI/HypCD) by Yuanpei Liu, Zhenqi He, and Kai Han. We thank the HypCD authors for releasing their implementation. This repository retains their MIT copyright notice in `LICENSE`. Please also cite their CVPR 2025 paper when using this code:
+HELIOS builds on [HypCD](https://github.com/Visual-AI/HypCD) by Yuanpei Liu, Zhenqi He, and Kai Han. Please cite their [CVPR 2025 paper](https://github.com/Visual-AI/HypCD) when using this code. The repository retains the HypCD MIT license.
 
 ```bibtex
 @inproceedings{liu2025hyperbolic,
