@@ -1,6 +1,6 @@
 # HELIOS: Hyperbolic Generalized Category Discovery for Remote Sensing
 
-**WACV** · [Paper](https://arxiv.org/abs/2612.00689) · [Project page](https://vaibhavrathore1999.github.io/HELIOS/) · [Code](https://github.com/Vaibhavrathore1999/HELIOS)
+**WACV 2027** · [Paper](https://arxiv.org/abs/2612.00689) · [Project page](https://vaibhavrathore1999.github.io/HELIOS/) · [Code](https://github.com/Vaibhavrathore1999/HELIOS)
 
 Sadia Hussain*, Vaibhav Rathore*, Divyam Gupta, Saurabh Prasad, Aleksandra Pizurica, and Biplab Banerjee
 
