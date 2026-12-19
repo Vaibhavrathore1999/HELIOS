@@ -91,14 +91,14 @@ Suggested Drive filenames:
 | `HELIOS_NWPU_seed1_legacy_kmeans_best_2026-06-11.pt` | NWPU `best_11June/model_best.pt` |
 | `HELIOS_RSSDIVCS_seed1_legacy_kmeans_best_2026-06-11.pt` | RSSDIVCS `best_11June/model_best.pt` |
 
-Each file is about 343 MB. Do not rename them to imply that they contain Busemann prototypes or reproduce a particular paper score. Upload them to a Drive folder, set General access to **Anyone with the link — Viewer**, then put the four share links and SHA-256 hashes in the table below. Anyone-link access makes the checkpoints downloadable by anyone who receives the link. Keep the files out of Git and GitHub Releases.
+Each file is about 343 MB. Do not rename them to imply that they contain Busemann prototypes or reproduce a particular paper score. The files are hosted in the public [Hugging Face checkpoint repository](https://huggingface.co/vaibhaviitb1999/HELIOS-checkpoints). Keep them out of Git and GitHub Releases.
 
 | Checkpoint | Download |
 | --- | --- |
-| AID, June 11 | Add Drive link |
-| AID, June 8 | Add Drive link |
-| NWPU, June 11 | Add Drive link |
-| RSSDIVCS, June 11 | Add Drive link |
+| AID, June 11 | [Download](https://huggingface.co/vaibhaviitb1999/HELIOS-checkpoints/resolve/main/HELIOS_AID_seed1_legacy_kmeans_best_2026-06-11.pt) |
+| AID, June 8 | [Download](https://huggingface.co/vaibhaviitb1999/HELIOS-checkpoints/resolve/main/HELIOS_AID_seed1_legacy_kmeans_best_2026-06-08.pt) |
+| NWPU, June 11 | [Download](https://huggingface.co/vaibhaviitb1999/HELIOS-checkpoints/resolve/main/HELIOS_NWPU_seed1_legacy_kmeans_best_2026-06-11.pt) |
+| RSSDIVCS, June 11 | [Download](https://huggingface.co/vaibhaviitb1999/HELIOS-checkpoints/resolve/main/HELIOS_RSSDIVCS_seed1_legacy_kmeans_best_2026-06-11.pt) |
 
 Download a checkpoint and evaluate it with the legacy K-Means path, for example:
 
